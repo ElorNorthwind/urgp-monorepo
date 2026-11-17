@@ -6,7 +6,10 @@ import { Skeleton } from './skeleton';
 import { cn } from '../../lib/cn';
 
 const basemapDict = {
+  // carto:
+  //   'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=XXX',
   carto: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+
   osm: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
   hot: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
   esri: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
@@ -33,6 +36,7 @@ export const MapComponent = forwardRef<Map, MapProps>(
     }: MapProps,
     ref,
   ) => {
+    const api = import.meta.env?.['VITE_CARTO_API_TOKEN'];
     return isLoading ? (
       <Skeleton className={cn(className)} style={style} />
     ) : (
@@ -46,7 +50,10 @@ export const MapComponent = forwardRef<Map, MapProps>(
         ref={ref}
         {...mapProps}
       >
-        <TileLayer url={basemapDict['carto']} className="-z-50" />
+        <TileLayer
+          url={basemapDict['carto'] + (api ? '?key=' + api : '')}
+          className="-z-50"
+        />
         {children}
       </MapContainer>
     );

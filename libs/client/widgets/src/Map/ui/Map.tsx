@@ -58,7 +58,7 @@ export const basemapDict = {
 };
 
 export const Map: React.FC<MapProps> = memo(({ className }: MapProps) => {
-  const [basemap, setBasemap] = useState<keyof typeof basemapDict>('carto');
+  const [basemap, setBasemap] = useState<keyof typeof basemapDict>('hot');
   const { data: buildingsGeoJson } = useOldBuildingsGeoJson();
 
   return (
@@ -99,7 +99,7 @@ export const Map: React.FC<MapProps> = memo(({ className }: MapProps) => {
         </Popup>
       </Polygon>
       {/* <AntPath></AntPath> */}
-      <Card className="absolute right-2 bottom-2 z-[1000] select-none p-2">
+      <Card className="absolute bottom-2 right-2 z-[1000] select-none p-2">
         huh
       </Card>
       <BasemapSelector
