@@ -34,6 +34,7 @@ import {
   VksUserStats,
   UpdateStatus,
   UPDATE_STATES,
+  ManualSurveyResponse,
 } from '@urgp/shared/entities';
 import { AxiosRequestConfig } from 'axios';
 import { AnketologSurveyTypes } from 'libs/shared/entities/src/vks/config';
@@ -368,6 +369,18 @@ export class VksService implements OnModuleInit {
         : 0;
 
     return { clients: clientsCount, records: recordCount };
+  }
+
+  public async UpdateManualSurveys(
+    surveys: ManualSurveyResponse[],
+  ): Promise<string> {
+    try {
+      this.dgiAnalytics.db.vks.updateManualSurveys(surveys);
+      return 'Manual surveys updated successfully';
+    } catch (error) {
+      Logger.error('Error updating manual surveys: ', error);
+      return 'Error updating manual surveys';
+    }
   }
 
   public async GetAnketologSurvey(

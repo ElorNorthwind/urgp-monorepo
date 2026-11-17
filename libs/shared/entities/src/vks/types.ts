@@ -183,7 +183,7 @@ const surveyResponseSchema = z.object({
   extralinkUrl: z.string().url(),
 });
 
-const operatorSurveyResponseSchema = surveyResponseSchema.extend({
+const operatorSurveyFields = z.object({
   operatorFio: z.string().nullable(),
   consultationType: z.string().nullable(),
   isHousingQuestion: z.coerce.boolean().nullable(),
@@ -201,9 +201,19 @@ const operatorSurveyResponseSchema = surveyResponseSchema.extend({
   informationSource: z.string(),
   sentToYandex: z.coerce.boolean().nullable(),
 });
+
+const operatorSurveyResponseSchema = surveyResponseSchema.extend(
+  operatorSurveyFields.shape,
+);
 export type OperatorSurveyResponse = z.infer<
   typeof operatorSurveyResponseSchema
 >;
+
+export const manualSurveyResponseSchema = operatorSurveyFields.extend({
+  id: z.number(),
+});
+
+export type ManualSurveyResponse = z.infer<typeof manualSurveyResponseSchema>;
 
 const clientSurveyResponseSchema = surveyResponseSchema.extend({
   operatorJoined: z.coerce.boolean().nullable(),

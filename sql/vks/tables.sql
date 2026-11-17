@@ -278,6 +278,29 @@ CREATE TABLE vks.cases
 
     survey JSONB,
 
+    -- manual_survey_id INTEGER,
+    -- manual_survey_date TIMESTAMP WITH TIME ZONE,
+    -- manual_survey_status VARCHAR(1),
+    -- manual_survey_extralink_id INTEGER,
+    -- manual_survey_extralink_url TEXT,
+    manual_survey_fio TEXT, --TODO: link to user table
+    manual_survey_consultation_type TEXT,
+    manual_survey_is_housing BOOLEAN,
+    manual_survey_is_client BOOLEAN,
+    manual_survey_address TEXT,
+    manual_survey_relation TEXT,
+    manual_survey_doc_type TEXT,
+    manual_survey_doc_date TEXT,
+    manual_survey_doc_num TEXT,
+    manual_survey_department TEXT, --TODO: referance to department table
+    manual_survey_summary TEXT,
+    manual_survey_mood TEXT,
+    manual_survey_needs_answer BOOLEAN,
+    manual_survey_problems TEXT[],
+    manual_survey_info_source TEXT,
+    manual_survey_sent_to_yandex BOOLEAN,
+
+
     PRIMARY KEY (id),
     CONSTRAINT unique_booking_code_date UNIQUE (booking_code, date)
 );

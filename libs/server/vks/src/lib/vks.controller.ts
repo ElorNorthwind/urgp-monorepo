@@ -9,6 +9,7 @@ import {
   Param,
   ParseArrayPipe,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
   Req,
@@ -22,6 +23,8 @@ import { AccessTokenGuard } from '@urgp/server/auth';
 import { ZodValidationPipe } from '@urgp/server/pipes';
 import {
   defineVksAbilityFor,
+  ManualSurveyResponse,
+  manualSurveyResponseSchema,
   NestedClassificatorInfo,
   NestedClassificatorInfoString,
   QmsQuery,
@@ -385,5 +388,14 @@ export class VksController {
   @Post('dm/update/manual')
   launchDmUpdate(): Promise<void> {
     return this.vks.LaunchDmUpdate();
+  }
+
+  @UseGuards(AccessTokenGuard)
+  @Patch('manual-survey')
+  async updateManualSurvey(
+    @Body(new ZodValidationPipe(manualSurveyResponseSchema))
+    q: ManualSurveyResponse,
+  ): Promise<string> {
+    return this.vks.UpdateManualSurveys([q]);
   }
 }

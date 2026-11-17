@@ -3,6 +3,7 @@ import {
   BookingClient,
   BookingRecord,
   ClientSurveyResponse,
+  ManualSurveyResponse,
   NestedClassificatorInfo,
   NestedClassificatorInfoString,
   OperatorSurveyResponse,
@@ -256,6 +257,60 @@ SET (
     return this.db.any(update).then((result: any) => result?.length || 0);
   }
 
+  updateManualSurveys(surveys: ManualSurveyResponse[]): Promise<number> {
+    const columns = [
+      { name: 'id', prop: 'id' },
+      { name: 'manual_survey_fio', prop: 'operatorFio' },
+      {
+        name: 'manual_survey_consultation_type',
+        prop: 'consultationType',
+      },
+      {
+        name: 'manual_survey_is_housing',
+        prop: 'isHousingQuestion',
+        cast: 'boolean',
+      },
+      { name: 'manual_survey_is_client', prop: 'isClient', cast: 'boolean' },
+      { name: 'manual_survey_address', prop: 'registrationAddress' },
+      { name: 'manual_survey_relation', prop: 'relationsToMoscow' },
+      { name: 'manual_survey_doc_type', prop: 'documentType' },
+      { name: 'manual_survey_doc_date', prop: 'documentDate' },
+      { name: 'manual_survey_doc_num', prop: 'documentNumber' },
+      {
+        name: 'manual_survey_department',
+        prop: 'department',
+      },
+      { name: 'manual_survey_summary', prop: 'questionSummary' },
+      { name: 'manual_survey_mood', prop: 'mood' },
+      {
+        name: 'manual_survey_needs_answer',
+        prop: 'needsAnswer',
+      },
+      { name: 'manual_survey_problems', prop: 'problems', cast: 'text[]' },
+      {
+        name: 'manual_survey_info_source',
+        prop: 'informationSource',
+      },
+      {
+        name: 'manual_survey_sent_to_yandex',
+        prop: 'sentToYandex',
+        cast: 'boolean',
+      },
+    ];
+
+    const manualSurveyColumnSet = new this.pgp.helpers.ColumnSet(columns, {
+      table: {
+        table: 'cases',
+        schema: 'vks',
+      },
+    });
+
+    const update =
+      this.pgp.helpers.update(surveys, manualSurveyColumnSet) +
+      ` WHERE t.id = v.id RETURNING id;`;
+    return this.db.any(update).then((result: any) => result?.length || 0);
+  }
+
   updateClientSurveys(surveys: ClientSurveyResponse[]): Promise<number> {
     const columns = [
       {
@@ -290,7 +345,7 @@ SET (
       { name: 'client_survey_comment_negative', prop: 'commentNegative' },
     ];
 
-    const operatorSurveyColumnSet = new this.pgp.helpers.ColumnSet(columns, {
+    const clientSurveyColumnSet = new this.pgp.helpers.ColumnSet(columns, {
       table: {
         table: 'cases',
         schema: 'vks',
@@ -298,7 +353,7 @@ SET (
     });
 
     const update =
-      this.pgp.helpers.update(surveys, operatorSurveyColumnSet) +
+      this.pgp.helpers.update(surveys, clientSurveyColumnSet) +
       ` WHERE t.booking_code = v.booking_code AND v.client_survey_date::date - t.date BETWEEN 0 AND 90 AND t.client_survey_id IS NULL RETURNING id;`;
     return this.db.any(update).then((result: any) => result?.length || 0);
   }
