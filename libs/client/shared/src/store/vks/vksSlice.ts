@@ -7,14 +7,14 @@ import { defaultVksCasesColumns } from '@urgp/client/entities';
 import {
   DialogFormState,
   emptyVksSurveyHousingForm,
-  UpdateDgiVksSurveyHousingForm,
+  ManualSurveyResponse,
 } from '@urgp/shared/entities';
 
 type VksState = {
   casesTableColumns: VisibilityState;
   surveyForm: {
     state: DialogFormState;
-    values: UpdateDgiVksSurveyHousingForm & { saved?: boolean };
+    values: ManualSurveyResponse & { saved?: boolean };
   };
 };
 
@@ -58,9 +58,7 @@ const vksSlice = createSlice({
     },
     setSurveyFormValuesFromDto: (
       state,
-      {
-        payload,
-      }: PayloadAction<UpdateDgiVksSurveyHousingForm & { saved?: boolean }>,
+      { payload }: PayloadAction<ManualSurveyResponse & { saved?: boolean }>,
     ) => {
       state.surveyForm.values = { ...payload };
     },

@@ -8,7 +8,7 @@ import {
   TextAreaFormField,
 } from '@urgp/client/widgets';
 import {
-  UpdateDgiVksSurveyHousingForm,
+  ManualSurveyResponse,
   VksDgiSurveyConfig,
 } from '@urgp/shared/entities';
 import { Fragment } from 'react/jsx-runtime';
@@ -19,7 +19,7 @@ const VksSurveyFormFieldArray = ({
   isEdit,
   popoverMinWidth,
   config,
-}: FieldsArrayProps<UpdateDgiVksSurveyHousingForm> & {
+}: FieldsArrayProps<ManualSurveyResponse> & {
   config: VksDgiSurveyConfig;
 }): JSX.Element | null => {
   const { data: operators } = useVksUsersClassificator();

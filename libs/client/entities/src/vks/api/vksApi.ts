@@ -1,9 +1,9 @@
 import { rtkApi } from '@urgp/client/shared';
 import {
+  ManualSurveyResponse,
   NestedClassificatorInfo,
   NestedClassificatorInfoString,
   UPDATE_STATES,
-  UpdateDgiVksSurveyHousingForm,
   UpdateStatus,
   VkaSetBooleanFlag,
   VksCase,
@@ -205,24 +205,24 @@ export const vksApi = rtkApi.injectEndpoints({
       ],
     }),
 
+    updateManualReport: build.mutation<string, ManualSurveyResponse>({
+      query: (dto) => ({
+        url: '/vks/manual-survey',
+        method: 'PATCH',
+        body: dto,
+      }),
+      invalidatesTags: (result, error, arg) => [
+        'vks-case',
+        { type: 'vks-case', id: arg.id },
+      ],
+    }),
+
     getVksUsersClassificator: build.query<NestedClassificatorInfo[], void>({
       query: () => ({
         url: `/vks/classificators/users`,
         method: 'GET',
       }),
       providesTags: ['vks-classificator'],
-    }),
-
-    updateVksDgiSurvey: build.mutation<void, UpdateDgiVksSurveyHousingForm>({
-      query: (dto) => ({
-        url: '/vks/cases/dgi-survey',
-        method: 'POST',
-        body: dto,
-      }),
-      invalidatesTags: (_result, _error, arg) => [
-        'vks-case',
-        { type: 'vks-case', id: arg.id },
-      ],
     }),
 
     triggerVksUpdate: build.mutation<string, void>({
@@ -373,7 +373,6 @@ export const {
   useUpdateIsSentToYandexMutation: useUpdateIsSentToYandex,
 
   useGetVksUsersClassificatorQuery: useVksUsersClassificator,
-  useUpdateVksDgiSurveyMutation: useUpdateVksDgiSurvey,
 
   useTriggerVksUpdateMutation: useTriggerVksUpdate,
   useGetVksUpdateStatusQuery: useVksUpdateStatus,
@@ -382,4 +381,5 @@ export const {
   useTriggerDmUpdateMutation: useTriggerDmUpdate,
   useGetDmUpdateStatusQuery: useDmUpdateStatus,
   useGetDmUpdateStreamQuery: useDmUpdateStream,
+  useUpdateManualReportMutation: useUpdateManualReport,
 } = vksApi;

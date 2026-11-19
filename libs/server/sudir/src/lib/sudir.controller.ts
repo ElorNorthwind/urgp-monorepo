@@ -1,4 +1,12 @@
-import { Controller, Get, Logger, Param, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Logger,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { SudirService } from './sudir.service';
 
 @Controller('sudir')
@@ -24,5 +32,15 @@ export class SudirController {
   @Get('edo/master-login')
   async loginMasterEdo() {
     return this.sudir.loginMasterEdo();
+  }
+
+  @Post('suo/login')
+  loginSuo(@Body() { login, password }: { login: string; password: string }) {
+    return this.sudir.loginSuo(login, password);
+  }
+
+  @Get('suo/login/master')
+  loginSuoMaster() {
+    return this.sudir.loginMasterSuo();
   }
 }

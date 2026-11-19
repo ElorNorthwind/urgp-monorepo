@@ -198,7 +198,7 @@ const operatorSurveyFields = z.object({
   mood: z.string().nullable(),
   needsAnswer: z.coerce.boolean().nullable(),
   problems: z.array(z.string()),
-  informationSource: z.string(),
+  informationSource: z.string().nullable(),
   sentToYandex: z.coerce.boolean().nullable(),
 });
 

@@ -31,8 +31,6 @@ import {
   qmsQuerySchema,
   RequestWithUserData,
   UPDATE_STATES,
-  UpdateDgiVksSurveyHousingForm,
-  updateDgiVksSurveyHousingFormSchema,
   UpdateStatus,
   VkaSetBooleanFlag,
   vkaSetBooleanFlagSchema,
@@ -156,18 +154,18 @@ export class VksController {
     return this.vks.setIsTechnical(q);
   }
 
-  @UseGuards(AccessTokenGuard)
-  @Post('cases/dgi-survey')
-  updateVksDgiSurvey(
-    @Req() req: RequestWithUserData,
-    @Body(new ZodValidationPipe(updateDgiVksSurveyHousingFormSchema))
-    q: UpdateDgiVksSurveyHousingForm,
-  ): Promise<void> {
-    const i = defineVksAbilityFor(req.user);
-    if (i.cannot('update', 'VksCase'))
-      throw new BadRequestException('Нет прав на редактирование анкеты');
-    return this.vks.updateVksDgiSurvey(q);
-  }
+  // @UseGuards(AccessTokenGuard)
+  // @Post('cases/dgi-survey')
+  // updateVksDgiSurvey(
+  //   @Req() req: RequestWithUserData,
+  //   @Body(new ZodValidationPipe(updateDgiVksSurveyHousingFormSchema))
+  //   q: UpdateDgiVksSurveyHousingForm,
+  // ): Promise<void> {
+  //   const i = defineVksAbilityFor(req.user);
+  //   if (i.cannot('update', 'VksCase'))
+  //     throw new BadRequestException('Нет прав на редактирование анкеты');
+  //   return this.vks.updateVksDgiSurvey(q);
+  // }
 
   @UseGuards(AccessTokenGuard)
   @Post('cases/sent-to-yandex')
@@ -393,9 +391,13 @@ export class VksController {
   @UseGuards(AccessTokenGuard)
   @Patch('manual-survey')
   async updateManualSurvey(
+    @Req() req: RequestWithUserData,
     @Body(new ZodValidationPipe(manualSurveyResponseSchema))
     q: ManualSurveyResponse,
   ): Promise<string> {
+    const i = defineVksAbilityFor(req.user);
+    if (i.cannot('update', 'VksCase'))
+      throw new BadRequestException('Нет прав на редактирование анкеты');
     return this.vks.UpdateManualSurveys([q]);
   }
 }

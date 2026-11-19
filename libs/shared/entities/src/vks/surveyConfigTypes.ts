@@ -98,7 +98,7 @@ export const housingConfig: VksDgiSurveyConfig = {
   name: 'housing',
   elements: [
     {
-      key: 'operator',
+      key: 'manual_survey_fio',
       label: 'Оператор',
       type: 'singleSelectNumber',
       width: 'half',
@@ -106,7 +106,7 @@ export const housingConfig: VksDgiSurveyConfig = {
       serverOptionsQueryKey: 'vksOperators',
     },
     {
-      key: 'type',
+      key: 'manual_survey_consultation_type',
       label: 'Тип проведенной консультации',
       type: 'singleSelectString',
       width: 'half',
@@ -117,24 +117,31 @@ export const housingConfig: VksDgiSurveyConfig = {
           label: 'Варианты',
           items: [
             {
-              value: 'по ВКС',
-              label: 'по ВКС',
+              value: 'По ВКС',
+              label: 'По ВКС',
               fullname: 'Консультация проведена по ВКС',
               category: 'options',
               tags: [],
             },
             {
-              value: 'по телефону',
-              label: 'по телефону',
+              value: 'По телефону',
+              label: 'По телефону',
               fullname: 'Консультация проведена по телефону',
               category: 'options',
               tags: [],
             },
             {
-              value: 'не удалось связаться',
-              label: 'не удалось связаться',
+              value: 'Заявитель не явился по вызову',
+              label: 'Заявитель не явился по вызову',
               fullname:
                 'Не удалось связаться с заявителем для проведения консультации',
+              category: 'options',
+              tags: [],
+            },
+            {
+              value: 'Вопрос заявителя не в компетенции',
+              label: 'Вопрос заявителя не в компетенции',
+              fullname: 'Этой опции не место в данном списке',
               category: 'options',
               tags: [],
             },

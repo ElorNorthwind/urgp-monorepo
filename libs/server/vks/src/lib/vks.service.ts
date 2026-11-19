@@ -17,7 +17,7 @@ import {
   OperatorSurveyResponse,
   QmsQuery,
   RawBookingRecord,
-  UpdateDgiVksSurveyHousingForm,
+  // UpdateDgiVksSurveyHousingForm,
   vksUpdateQueryReturnValue,
   VksCase,
   VksCasesQuery,
@@ -537,12 +537,6 @@ export class VksService implements OnModuleInit {
 
   public async ReadVksUsersClassificator(): Promise<NestedClassificatorInfo[]> {
     return this.dgiAnalytics.db.vks.getUserClassificator();
-  }
-
-  public async updateVksDgiSurvey(
-    _dto: UpdateDgiVksSurveyHousingForm,
-  ): Promise<void> {
-    // TODO: implement DGI survey update
   }
 
   public async ReadVksStatusClassificator(): Promise<

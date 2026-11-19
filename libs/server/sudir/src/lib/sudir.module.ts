@@ -4,10 +4,11 @@ import { HttpModule } from '@nestjs/axios';
 import { SudirController } from './sudir.controller';
 import { SudirService } from './sudir.service';
 import { AxiosLoggingInterceptor } from './helper/axiosLoggerInterceptor';
+import { LegService } from './leg.service';
 
 @Module({
   imports: [DatabaseModule, HttpModule],
-  providers: [SudirService],
+  providers: [SudirService, LegService],
   controllers: [SudirController],
   exports: [SudirService],
 })

@@ -13,9 +13,32 @@ import { ConfigService } from '@nestjs/config';
 import { DatabaseService } from '@urgp/server/database';
 import { firstValueFrom, map } from 'rxjs';
 import { generateSudirPoW } from './util/generateSudirPoW';
+import { CookieJar } from 'tough-cookie';
 
 import { parse, valid } from 'node-html-parser';
 import { EdoAuthData } from './model/types';
+import { LegService } from './leg.service';
+import {
+  SUO_AUTHORIZE_URL,
+  hintSudirProvider,
+  suoSessionCookie,
+} from './config/suo';
+import { Hop, Leg, findParam, lastUrl } from './util/leg';
+import { isLoginPage, readLoginForm } from './util/loginPage';
+import { safeUrl } from './util/redact';
+
+type Rewrite = (target: URL) => URL;
+
+/** What EDO accepts on a later request: a query parameter and a cookie header. */
+export interface EdoExternalSession {
+  DNSID: string;
+  cookie: string;
+}
+
+/** What SUO accepts on a later request: the gateway's session cookie. */
+export interface SuoExternalSession {
+  cookie: string;
+}
 
 @Injectable()
 export class SudirService {
@@ -23,6 +46,7 @@ export class SudirService {
     private readonly dbServise: DatabaseService,
     private readonly configService: ConfigService,
     private readonly axios: HttpService,
+    private readonly leg: LegService,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
   ) {}
 
@@ -214,5 +238,94 @@ export class SudirService {
     } else {
       return this.loginMasterEdo();
     }
+  }
+
+  public async loginSuo(
+    login: string,
+    password: string,
+  ): Promise<SuoExternalSession> {
+    const jar = new CookieJar();
+
+    await this.signIn(
+      jar,
+      { url: SUO_AUTHORIZE_URL, method: 'GET' },
+      { first: hintSudirProvider },
+      'СУО',
+      login,
+      password,
+    );
+
+    const cookie = suoSessionCookie(jar);
+
+    // Not a wrong password: that was accepted a hop ago.
+    if (!cookie)
+      throw new Error(
+        'SUO accepted the authorisation code without opening a session (cookie missing)',
+      );
+
+    return { cookie };
+  }
+
+  /**
+   * The part of a Sudir login that does not depend on the system being signed
+   * in to: follow the first leg to Sudir's login page, post its form, and
+   * require an authorisation code. Returns the finished second leg; reading
+   * anything system-specific out of it is the caller's job.
+   */
+  private async signIn(
+    jar: CookieJar,
+    start: Hop,
+    rewrite: { first?: Rewrite; second?: Rewrite },
+    system: string,
+    login: string,
+    password: string,
+  ): Promise<Leg> {
+    const arrival = await this.leg.follow(
+      jar,
+      'Sudir login page',
+      start,
+      rewrite.first,
+    );
+
+    const form = readLoginForm(arrival.data, lastUrl(arrival));
+
+    form.fields.set(form.loginField, login);
+    form.fields.set(form.passwordField, password);
+
+    const submitted = await this.leg.follow(
+      jar,
+      'Sudir password',
+      {
+        url: form.action,
+        method: 'POST',
+        data: form.fields,
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      },
+      rewrite.second,
+    );
+
+    // A refusal is "no authorisation code arrived", which a refusal that
+    // redirects also looks like — not "no `location` header".
+    if (!findParam(submitted, 'code')) {
+      if (isLoginPage(submitted.data))
+        throw new UnauthorizedException(
+          `Не удалось войти в ${system} (проверьте логин и пароль)`,
+        );
+
+      // An unrecognised response is an upstream failure, not a bad password.
+      throw new Error(
+        `Sudir answered the password with a page this flow does not recognise (${safeUrl(lastUrl(submitted))} HTTP ${submitted.status})`,
+      );
+    }
+
+    return submitted;
+  }
+
+  public async loginMasterSuo(): Promise<SuoExternalSession> {
+    const login = this.configService.get<string>('EMAIL_USER');
+    const password = this.configService.get<string>('EMAIL_PASSWORD');
+
+    if (!login || !password) throw new Error('no master credentials provided');
+    return this.loginSuo(login, password);
   }
 }
