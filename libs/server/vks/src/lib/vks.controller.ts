@@ -54,10 +54,14 @@ import { format, startOfYesterday } from 'date-fns';
 import { AnketologSurveyTypes } from 'libs/shared/entities/src/vks/config';
 import { Observable, map } from 'rxjs';
 import { Response } from 'express';
+import { DatalenseService } from './datalense.service';
 
 @Controller('vks')
 export class VksController {
-  constructor(private readonly vks: VksService) {}
+  constructor(
+    private readonly vks: VksService,
+    private readonly datalense: DatalenseService,
+  ) {}
 
   @Post('update/manual')
   async StartManualUpdate(): Promise<{ message: string }> {
@@ -399,5 +403,15 @@ export class VksController {
     if (i.cannot('update', 'VksCase'))
       throw new BadRequestException('Нет прав на редактирование анкеты');
     return this.vks.UpdateManualSurveys([q]);
+  }
+
+  @Get('suo3')
+  async testSuo3() {
+    return this.vks.getSuo3Report();
+  }
+
+  @Get('datalense')
+  async testDatalense() {
+    return this.datalense.getVksReport();
   }
 }

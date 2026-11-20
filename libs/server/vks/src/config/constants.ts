@@ -7,3 +7,7 @@ export const QMS_HTTP_OPTIONS = {
 export const ANKETOLOG_HTTP_OPTIONS = {
   baseURL: 'https://ep-pos.mos.ru/apiv2',
 };
+
+export const SUO3_HTTP_OPTIONS = {
+  baseURL: 'https://asusuo.mos.ru/',
+};

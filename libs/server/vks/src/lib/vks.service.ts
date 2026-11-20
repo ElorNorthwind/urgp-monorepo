@@ -50,7 +50,11 @@ import {
   tap,
 } from 'rxjs';
 import * as XLSX from 'xlsx';
-import { ANKETOLOG_HTTP_OPTIONS, QMS_HTTP_OPTIONS } from '../config/constants';
+import {
+  ANKETOLOG_HTTP_OPTIONS,
+  QMS_HTTP_OPTIONS,
+  SUO3_HTTP_OPTIONS,
+} from '../config/constants';
 import { formatBookingClient } from './util/formatBookingClient';
 import { formatBookingRecord } from './util/formatBookingRecord';
 import { formatSurvey } from './util/fotmatSurvey';
@@ -58,6 +62,7 @@ import { Cron } from '@nestjs/schedule';
 import { format, min, parse, startOfYesterday } from 'date-fns';
 import { DgiAnalyticsService } from '@urgp/server/dgi-analytics';
 import * as stream from 'stream';
+import { SudirService } from 'libs/server/sudir/src/lib/sudir.service';
 
 @Injectable()
 export class VksService implements OnModuleInit {
@@ -73,7 +78,8 @@ export class VksService implements OnModuleInit {
     private readonly dbServise: DatabaseService,
     private readonly dgiAnalytics: DgiAnalyticsService,
     private readonly axios: HttpService,
-    private configService: ConfigService,
+    private readonly configService: ConfigService,
+    private readonly sudir: SudirService,
   ) {}
   async onModuleInit() {
     try {
@@ -603,6 +609,29 @@ export class VksService implements OnModuleInit {
     const baseUrl = `http://localhost:${this.configService.get<string>('DM_API_PORT') || '3001'}/dm-api`;
     return await firstValueFrom(
       this.axios.post(baseUrl + '/dm/update/manual'),
+    ).then((r) => r.data);
+  }
+
+  public async getSuo3Report(): Promise<any> {
+    const { cookie } = await this.sudir.loginMasterSuo();
+    if (!cookie) throw new Error('SUO3 master login failed');
+
+    const testSuoConfig: AxiosRequestConfig = {
+      ...SUO3_HTTP_OPTIONS,
+      method: 'get',
+      url: '/showcase-service/api/booking',
+      headers: { contentType: 'application/json', cookie },
+      params: {
+        dateFrom: '19.11.2026',
+        dateTo: '19.11.2026',
+        page: 0,
+        branchId: 409,
+        size: 500,
+      },
+    };
+
+    return await firstValueFrom(
+      this.axios.request(testSuoConfig).pipe(retry(1)),
     ).then((r) => r.data);
   }
 }

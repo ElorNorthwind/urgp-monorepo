@@ -7,6 +7,8 @@ import { HttpModule } from '@nestjs/axios';
 import { VksService } from './vks.service';
 import * as https from 'https'; // Import https module
 import { DgiAnalyticsModule } from '@urgp/server/dgi-analytics';
+import { SudirModule } from '@urgp/server/sudir';
+import { DatalenseService } from './datalense.service';
 
 @Module({
   imports: [
@@ -18,8 +20,9 @@ import { DgiAnalyticsModule } from '@urgp/server/dgi-analytics';
         keepAlive: true,
       }),
     }),
+    SudirModule,
   ],
-  providers: [VksService],
+  providers: [VksService, DatalenseService],
   controllers: [VksController],
   exports: [VksService],
 })
