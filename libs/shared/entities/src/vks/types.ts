@@ -337,6 +337,7 @@ export type VksCaseDetails = z.infer<typeof vksCaseDetailsSchema>;
 
 export type vksUpdateQueryReturnValue = {
   qms: { clients: number; records: number };
+  datalense: { clients: number; records: number };
   operator: { found: number; updated: number };
   client: { found: number; updated: number };
 };

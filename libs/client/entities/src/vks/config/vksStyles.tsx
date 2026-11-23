@@ -13,6 +13,7 @@ import {
   CircleX,
   House,
   LaptopMinimalCheck,
+  LoaderCircle,
   MapPinHouse,
   MessageCircleOff,
   MessageCircleQuestionMark,
@@ -183,6 +184,11 @@ export const vksCaseStatusStyles = {
     icon: CircleFadingPlus,
     iconStyle: cn('text-gray-500'),
     badgeStyle: cn('bg-gray-300'),
+  },
+  'истекло время на подтверждение бронирования': {
+    icon: LoaderCircle,
+    iconStyle: cn('text-red-800'),
+    badgeStyle: cn('bg-red-500'),
   },
 };
 

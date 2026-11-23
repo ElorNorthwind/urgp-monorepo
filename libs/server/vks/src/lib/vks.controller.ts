@@ -405,13 +405,13 @@ export class VksController {
     return this.vks.UpdateManualSurveys([q]);
   }
 
-  @Get('suo3')
-  async testSuo3() {
-    return this.vks.getSuo3Report();
-  }
+  // @Get('suo3')
+  // async testSuo3() {
+  //   return this.vks.getSuo3Report();
+  // }
 
-  @Get('datalense')
-  async testDatalense() {
-    return this.datalense.getVksReport();
-  }
+  // @Get('datalense')
+  // async testDatalense() {
+  //   return this.datalense.getVksReport();
+  // }
 }

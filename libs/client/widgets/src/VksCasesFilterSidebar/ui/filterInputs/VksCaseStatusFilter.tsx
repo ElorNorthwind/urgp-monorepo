@@ -48,7 +48,7 @@ const VksCaseStatusFilter = (props: VksCaseStatusFilterProps): JSX.Element => {
       options={filteredData || []}
       valueStyles={vksCaseStatusStyles}
       selectedValues={search.status}
-      iconClassName="size-5"
+      iconClassName="size-5 flex-shrink-0"
       shortBadge
       setSelectedValues={(values) =>
         navigate({

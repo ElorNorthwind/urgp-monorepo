@@ -35,8 +35,8 @@ const VksSurveyFormDialog = ({
     valuesEmptyDispatch: setSurveyFormValuesEmpty,
     valuesDtoDispatch: setSurveyFormValuesFromDto,
     updateHook: useUpdateManualReport,
-    // createHook: useUpdateManualReport,
-    // deleteHook: useUpdateManualReport,
+    createHook: useUpdateManualReport,
+    deleteHook: useUpdateManualReport,
     FieldsArray: (props: any) => (
       <VksSurveyFormFieldArray
         {...props}

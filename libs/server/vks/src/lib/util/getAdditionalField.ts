@@ -1,5 +1,3 @@
-import { Logger } from '@nestjs/common';
-
 export const booringReportAdditionalFields = {
   problemAudio: String.raw`ВКС\.\sТехнические\sтрудности\sво\sвремя\sконсультации\.\sАудио`,
   problemVideo: String.raw`ВКС\.\sТехнические\sтрудности\sво\sвремя\sконсультации\.\sВидео`,
@@ -19,11 +17,18 @@ export const booringReportAdditionalFields = {
 export function getAdditionalField(
   rawText: string,
   field: keyof typeof booringReportAdditionalFields,
+  source: 'booking' | 'datalense' = 'booking',
 ): string {
-  const re = new RegExp(
-    String.raw`${booringReportAdditionalFields[field]} : (.*?)(?:\n(?=ВКС\.|Онлайн\-консультация\.|Ссылка\sоператора|ФИО\sучастника|Краткое\sсодержание|Суть\sвопроса|Номер\s(?:договора|обращения|финансового\-лицевого)|Адрес\sобъекта|СНИЛС\sзаявителя)|$)`,
-    'g',
-  );
+  const re =
+    source === 'booking'
+      ? new RegExp(
+          String.raw`${booringReportAdditionalFields[field]} : (.*?)(?:\n(?=ВКС\.|Онлайн\-консультация\.|Ссылка\sоператора|ФИО\sучастника|Краткое\sсодержание|Суть\sвопроса|Номер\s(?:договора|обращения|финансового\-лицевого)|Адрес\sобъекта|СНИЛС\sзаявителя)|$)`,
+          'g',
+        )
+      : new RegExp(
+          String.raw`${booringReportAdditionalFields[field]}=(.*?)(?:\s?,\s?(?=ВКС\.|Онлайн\-консультация\.|Ссылка\sоператора|ФИО\sучастника|Краткое\sсодержание|Суть\sвопроса|Номер\s(?:договора|обращения|финансового\-лицевого)|Адрес\sобъекта|СНИЛС\sзаявителя)|$)`,
+          'g',
+        );
 
   // Специальная логика для оценки онлайн консультации (если их несколько, берем максимальную)
   if (field === 'onlineGrade') {

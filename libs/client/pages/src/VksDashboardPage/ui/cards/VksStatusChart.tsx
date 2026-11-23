@@ -65,6 +65,10 @@ const chartConfig = {
     label: 'пустой слот',
     color: '#adb3ba',
   },
+  'истекло время на подтверждение бронирования': {
+    label: 'истекло время на подтверждение бронирования',
+    color: '#991b1b',
+  },
 } satisfies ChartConfig;
 
 type ChartProps = {
@@ -93,7 +97,7 @@ const VksStatusChart = ({ className }: ChartProps): JSX.Element => {
     data
       ?.map((item) => ({
         ...item,
-        fill: chartConfig[item.status as keyof typeof chartConfig].color,
+        fill: chartConfig[item.status as keyof typeof chartConfig]?.color,
       }))
       .filter(
         (item) =>

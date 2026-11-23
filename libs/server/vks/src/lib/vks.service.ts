@@ -63,6 +63,12 @@ import { format, min, parse, startOfYesterday } from 'date-fns';
 import { DgiAnalyticsService } from '@urgp/server/dgi-analytics';
 import * as stream from 'stream';
 import { SudirService } from 'libs/server/sudir/src/lib/sudir.service';
+import {
+  DatalenseService,
+  RawDatalenseReportRecord,
+} from './datalense.service';
+import { formatDatalenseRecord } from './util/formatDalatenseRecord';
+import { formatDatalenseClient } from './util/formatDatalenseClient';
 
 @Injectable()
 export class VksService implements OnModuleInit {
@@ -80,6 +86,7 @@ export class VksService implements OnModuleInit {
     private readonly axios: HttpService,
     private readonly configService: ConfigService,
     private readonly sudir: SudirService,
+    private readonly datalense: DatalenseService,
   ) {}
   async onModuleInit() {
     try {
@@ -166,6 +173,7 @@ export class VksService implements OnModuleInit {
       dateFrom: format(startOfYesterday(), 'dd.MM.yyyy'),
       dateTo: format(new Date(), 'dd.MM.yyyy'),
     });
+
     this.statusSubject.next({
       ...this.getStatus(),
       progress: 98,
@@ -479,36 +487,73 @@ export class VksService implements OnModuleInit {
       progress: 5,
       message: 'Обновляем данные из QMS',
     });
-    const qms = await this.GetQmsReport({
-      dateFrom: q.dateFrom,
-      dateTo: q.dateTo,
+    let qms = { clients: 0, records: 0 };
+
+    try {
+      Logger.debug('Обновляем данные из QMS');
+      qms = await this.GetQmsReport({
+        dateFrom: q.dateFrom,
+        dateTo: q.dateTo,
+      });
+    } catch (e) {
+      Logger.error('Error updating QMS report', e);
+    }
+
+    await this.setUpdateStatus({
+      ...this.getStatus(),
+      progress: 20,
+      message: 'Обновляем данные из Datalense',
     });
+
+    let datalense = { clients: 0, records: 0 };
+    try {
+      Logger.debug('Обновляем данные из datalense');
+      datalense = await this.updateDatalenseReport({
+        dateFrom: format(startOfYesterday(), 'dd.MM.yyyy'),
+        dateTo: format(new Date(), 'dd.MM.yyyy'),
+      });
+    } catch (e) {
+      Logger.error('Error updating Dalanese report', e);
+    }
 
     this.statusSubject.next({
       ...this.getStatus(),
       progress: 30,
       message: 'Обновляем Анкеты оператора (анкетолог)',
     });
-    const operator = await this.GetAnketologSurvey({
-      surveyId: AnketologSurveyTypes.operator,
-      dateFrom: q.dateFrom,
-      dateTo: q.dateTo,
-    });
+    let operator = { found: 0, updated: 0 };
+    try {
+      Logger.debug('Обновляем Анкеты оператора (анкетолог)');
+      operator = await this.GetAnketologSurvey({
+        surveyId: AnketologSurveyTypes.operator,
+        dateFrom: q.dateFrom,
+        dateTo: q.dateTo,
+      });
+    } catch (e) {
+      Logger.error('Error updating Operator Anketolog report', e);
+    }
 
     this.statusSubject.next({
       ...this.getStatus(),
       progress: 80,
       message: 'Обновляем Анкеты клиентов (анкетолог)',
     });
-    const client = await this.GetAnketologSurvey({
-      surveyId: AnketologSurveyTypes.client,
-      dateFrom: q.dateFrom,
-      dateTo: q.dateTo,
-    });
+    let client = { found: 0, updated: 0 };
+    Logger.debug('Обновляем Анкеты клиентов (анкетолог)');
+    try {
+      client = await this.GetAnketologSurvey({
+        surveyId: AnketologSurveyTypes.client,
+        dateFrom: q.dateFrom,
+        dateTo: q.dateTo,
+      });
+    } catch (e) {
+      Logger.error('Error updating Client Anketolog report', e);
+    }
     return {
       qms,
       operator,
       client,
+      datalense,
     };
   }
 
@@ -633,5 +678,40 @@ export class VksService implements OnModuleInit {
     return await firstValueFrom(
       this.axios.request(testSuoConfig).pipe(retry(1)),
     ).then((r) => r.data);
+  }
+
+  public async updateDatalenseReport(
+    q: QmsQuery,
+  ): Promise<{ clients: number; records: number }> {
+    const rawData: RawDatalenseReportRecord[] =
+      await this.datalense.getVksReport(q);
+
+    const knownServiceIds = await this.getKnownServiceIds();
+
+    const Clients = new Map<number, BookingClient>();
+    const records = rawData
+      .filter((r: RawDatalenseReportRecord) => r?.['code']?.length > 1)
+      .map(async (r: RawDatalenseReportRecord) => {
+        if (!knownServiceIds.includes(r?.['service_id'])) {
+          await this.insertNewService(r?.['service_id'], r?.['service']);
+        }
+        const formatted = formatDatalenseRecord(r);
+        Clients.set(formatted.clientId, formatDatalenseClient(r));
+        return formatted;
+      });
+
+    const clientsCount =
+      Clients.size > 0
+        ? await this.dgiAnalytics.db.vks.insertClients(
+            Array.from(Clients.values()),
+          )
+        : 0;
+
+    const recordCount =
+      records?.length > 0
+        ? await this.dgiAnalytics.db.vks.insertCases(await Promise.all(records))
+        : 0;
+
+    return { clients: clientsCount, records: recordCount };
   }
 }

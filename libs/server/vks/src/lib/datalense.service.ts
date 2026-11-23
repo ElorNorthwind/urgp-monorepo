@@ -16,6 +16,63 @@ export interface ReportRequest {
   dateTo?: string;
 }
 
+export type RawDatalenseReportRecord = {
+  branch_name: string;
+
+  /** ISO datetime, e.g. "2026-11-11T10:26:28" */
+  created: string;
+
+  /** Date, e.g. "2026-11-18" */
+  date_of_session: string;
+
+  /** Time range string, e.g. "09:10:00-2026-11-18 09:30:00" */
+  time_of_session: string;
+
+  booking_id: number;
+  service_id: number;
+  service: string;
+  status: string;
+
+  /** Количество дел (всегда 1?) */
+  '08c6f1f0-ab82-11f1-a4a4-d7c5f6d19b70': number;
+
+  applicant_type: string;
+  last_name: string;
+  first_name: string;
+  middle_name: string;
+  organization_name: string | null;
+  representative_name: string | null;
+  code: string;
+
+  /** Запись произведена (всегда "Портал государственных и муниципальных услуг города Москвы") */
+  'dc889b60-bc03-11f1-8b33-a55b7236d18a': string | null;
+
+  /** Ресурс предварительной записи */
+  'cc9eaeb0-c0ae-11f1-9f24-65ae57a6385e': string | null;
+
+  phone: string;
+  email: string;
+  snils: string;
+  ogrn: string | null;
+  inn: string | null;
+  ticket_number: string | null;
+
+  /** Время вызова талона (всегда null?) */
+  '2437e5d0-ab81-11f1-a4a4-d7c5f6d19b70': unknown | null;
+
+  cancelled_by_user_at: string | null;
+  cancelled_by_oiv_at: string | null;
+
+  /** String containing "key=value, key=value" pairs */
+  additional_fields: string;
+
+  /**
+   * Optional index signature for dynamic UUID-like custom fields.
+   * Remove this if you want to allow only the exact keys above.
+   */
+  [key: string]: unknown;
+};
+
 @Injectable()
 export class DatalenseService {
   private readonly logger = new Logger(DatalenseService.name);
@@ -78,7 +135,9 @@ export class DatalenseService {
     }
   }
 
-  public async getVksReport(q?: ReportRequest): Promise<any> {
+  public async getVksReport(
+    q?: ReportRequest,
+  ): Promise<RawDatalenseReportRecord[]> {
     const dateFrom = format(
       q?.dateFrom
         ? parse(q?.dateFrom, 'dd.MM.yyyy', subDays(new Date(), 2))
@@ -133,9 +192,7 @@ export class DatalenseService {
   }
 }
 
-function transformDatalenseReport(
-  data: any,
-): Record<string, string | number>[] {
+function transformDatalenseReport(data: any): RawDatalenseReportRecord[] {
   return data?.rows?.map((row: any) => {
     return row?.cells?.reduce(
       (
