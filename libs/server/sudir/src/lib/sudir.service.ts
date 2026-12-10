@@ -98,13 +98,15 @@ export class SudirService {
       }),
     );
 
+    Logger.debug(data);
+
     // Невалидный HTML (невозможно распарсить в принципе)
-    if (!valid(data))
-      throw new HttpException('Invalid document HTML', HttpStatus.BAD_REQUEST);
+    // if (!valid(data))
+    //   throw new HttpException('Invalid document HTML', HttpStatus.BAD_REQUEST);
 
-    const body = parse(data);
+    // const body = parse(data);
 
-    const powTask = body?.getElementById('pow')?.getAttribute('value');
+    // const powTask = body?.getElementById('pow')?.getAttribute('value');
 
     const formData = new URLSearchParams();
     // formData.append('proofOfWork', await this.generateSudirPoW(powTask || ''));
