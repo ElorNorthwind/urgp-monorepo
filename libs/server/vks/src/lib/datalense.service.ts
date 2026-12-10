@@ -77,16 +77,18 @@ export type RawDatalenseReportRecord = {
 export class DatalenseService {
   private readonly logger = new Logger(DatalenseService.name);
   constructor(
-    private readonly dgiAnalytics: DgiAnalyticsService,
     private readonly axios: HttpService,
     private readonly configService: ConfigService,
   ) {}
 
+  // Запрос на авторизацию в DataLense
   public async signIn(): Promise<DatalenseSession> {
     const login = this.configService.get<string>('DATALENSE_LOGIN');
     const password = this.configService.get<string>('DATALENSE_PASSWORD');
     if (!login || !password) throw new Error('no master credentials provided');
+
     try {
+      // Шаг 1: Получаем cookie для авторизации в DataLense
       const cookieConfig: AxiosRequestConfig = {
         baseURL: 'https://datamfc.mos.ru/',
         method: 'post',
@@ -102,6 +104,7 @@ export class DatalenseService {
 
       const cookie = cookieHeaders?.['set-cookie']?.join('; ');
 
+      // Шаг 2: Получаем CSRF-токен для последующих запросов
       const csrfCongig: AxiosRequestConfig = {
         baseURL: 'https://datamfc.mos.ru/',
         method: 'get',
@@ -128,6 +131,7 @@ export class DatalenseService {
 
       if (!cookie || !csrf) throw new Error('Failed to login to Datalense');
 
+      // Возвращаем объект с cookie и csrf-токеном
       return { cookie, csrf };
     } catch (e) {
       this.logger.error('Failed to login to DataLense', e);
@@ -135,6 +139,7 @@ export class DatalenseService {
     }
   }
 
+  // Запрос на получение отчета из DataLense
   public async getVksReport(
     q?: ReportRequest,
   ): Promise<RawDatalenseReportRecord[]> {
@@ -164,7 +169,7 @@ export class DatalenseService {
         'X-CSRF-Token': csrf,
       },
       data: {
-        id: 'z3tkrga997y4i', // I smell trouble...
+        id: 'z3tkrga997y4i', // ID отчета в DataLense (кажется статичен)
         params: {
           prebooking_resource: '',
           'a881afe0-adea-11f1-951a-adc325ece221': '',
@@ -192,6 +197,7 @@ export class DatalenseService {
   }
 }
 
+// Вспомогательная функция для трансформации данных отчета из DataLense в массив объектов RawDatalenseReportRecord
 function transformDatalenseReport(data: any): RawDatalenseReportRecord[] {
   return data?.rows?.map((row: any) => {
     return row?.cells?.reduce(

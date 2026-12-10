@@ -482,22 +482,22 @@ export class VksService implements OnModuleInit {
   public async updateSurveyData(
     q: QmsQuery,
   ): Promise<vksUpdateQueryReturnValue> {
-    this.statusSubject.next({
-      ...this.getStatus(),
-      progress: 5,
-      message: 'Обновляем данные из QMS',
-    });
+    // this.statusSubject.next({
+    //   ...this.getStatus(),
+    //   progress: 5,
+    //   message: 'Обновляем данные из QMS',
+    // });
     let qms = { clients: 0, records: 0 };
 
-    try {
-      Logger.debug('Обновляем данные из QMS');
-      qms = await this.GetQmsReport({
-        dateFrom: q.dateFrom,
-        dateTo: q.dateTo,
-      });
-    } catch (e) {
-      Logger.error('Error updating QMS report', e);
-    }
+    // try {
+    //   Logger.debug('Обновляем данные из QMS');
+    //   qms = await this.GetQmsReport({
+    //     dateFrom: q.dateFrom,
+    //     dateTo: q.dateTo,
+    //   });
+    // } catch (e) {
+    //   Logger.error('Error updating QMS report', e);
+    // }
 
     await this.setUpdateStatus({
       ...this.getStatus(),
@@ -509,8 +509,10 @@ export class VksService implements OnModuleInit {
     try {
       Logger.debug('Обновляем данные из datalense');
       datalense = await this.updateDatalenseReport({
-        dateFrom: format(startOfYesterday(), 'dd.MM.yyyy'),
-        dateTo: format(new Date(), 'dd.MM.yyyy'),
+        // dateFrom: format(startOfYesterday(), 'dd.MM.yyyy'),
+        // dateTo: format(new Date(), 'dd.MM.yyyy'),
+        dateFrom: q.dateFrom,
+        dateTo: q.dateTo,
       });
     } catch (e) {
       Logger.error('Error updating Dalanese report', e);
